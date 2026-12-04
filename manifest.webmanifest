@@ -1,6 +1,6 @@
 {
-  "name": "매장ONE — 다매장 음식점 매장관리",
-  "short_name": "매장ONE",
+  "name": "점포ONE — 여러 점포 운영 장부",
+  "short_name": "점포ONE",
   "description": "출퇴근·정산·전표·사진 보고·식품·서류를 매장마다 관리",
   "lang": "ko",
   "start_url": "store.html",
