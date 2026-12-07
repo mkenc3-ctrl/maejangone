@@ -1,7 +1,7 @@
 // 점포ONE © 2026 이상호. 모든 권리 보유. 저작권자의 서면 허락 없이 복제·배포·수정·재사용할 수 없습니다.
 // 앱 설치(홈 화면 추가)와 인터넷이 끊겨도 열리게 하는 서비스 워커 — 화면 파일은 네트워크 우선(고친 판이 바로 보임), 끊기면 저장본
-var CACHE = 'maejangone-v117';
-var SHELL = ['store.html', 'js/core.js', 'js/seed.js', 'js/food.js', 'js/docs.js', 'js/staff.js', 'js/work.js', 'js/slip.js', 'js/salesin.js', 'js/xport.js', 'js/sns.js', 'js/close.js', 'js/photo.js', 'js/report.js', 'js/chat.js', 'js/tax.js', 'js/fin.js', 'js/intro.js', 'js/hq.js', 'js/sync.js', 'js/people.js', 'js/stdform.js', 'js/foodone.js', 'js/visa.js', 'js/chg.js', 'js/hcal.js', 'js/restart.js', 'js/stksheet.js', 'js/opreq.js', 'js/roster.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
+var CACHE = 'maejangone-v118';
+var SHELL = ['store.html', 'js/core.js', 'js/seed.js', 'js/food.js', 'js/docs.js', 'js/staff.js', 'js/work.js', 'js/slip.js', 'js/salesin.js', 'js/xport.js', 'js/sns.js', 'js/close.js', 'js/photo.js', 'js/report.js', 'js/chat.js', 'js/tax.js', 'js/fin.js', 'js/intro.js', 'js/hq.js', 'js/sync.js', 'js/people.js', 'js/stdform.js', 'js/foodone.js', 'js/visa.js', 'js/chg.js', 'js/hcal.js', 'js/restart.js', 'js/stksheet.js', 'js/opreq.js', 'js/roster.js', 'js/pwreset.js', 'js/push.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {
@@ -12,4 +12,23 @@ self.addEventListener('fetch', function (e) {
     if (res.ok) { var cp = res.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, cp); }); }
     return res;
   }).catch(function () { return caches.match(e.request, { ignoreSearch: true }); }));
+});
+
+// 2026-12-07 앱을 닫아도 오는 알림(웹 푸시): 서버 함수 push-send 가 보낸 것을 휴대폰 알림으로 띄움
+self.addEventListener('push', function (e) {
+  var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: '점포ONE', body: e.data ? e.data.text() : '' }; }
+  var opt = { body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: d.tag || undefined, renotify: !!d.tag, data: { url: d.url || '' }, requireInteraction: !!d.urgent, vibrate: d.urgent ? [300, 120, 300, 120, 300] : [200, 100, 200] };
+  e.waitUntil(self.registration.showNotification(d.title || '점포ONE', opt));
+});
+// 알림을 누르면: 열려 있는 점포ONE 창으로 가서 그 화면을 열고, 없으면 새로 엶
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var url = (e.notification.data && e.notification.data.url) || (self.registration.scope + 'store.html');
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (ws) {
+    for (var i = 0; i < ws.length; i++) {
+      var w = ws[i];
+      if (w.url.indexOf(self.registration.scope) === 0 && 'focus' in w) { return w.focus().then(function (c) { return c && 'navigate' in c ? c.navigate(url) : c; }).catch(function () { }); }
+    }
+    return self.clients.openWindow ? self.clients.openWindow(url) : null;
+  }));
 });
