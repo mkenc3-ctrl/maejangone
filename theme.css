@@ -67,6 +67,7 @@ html[data-th] :focus-visible{outline-color:var(--pri)}
 
 /* 대화창·서랍 메뉴·알림 띠 */
 html[data-th] dialog,html[data-th] dialog#modal{background:var(--card-solid);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+html[data-th] dialog .mh,html[data-th] dialog .mf{background:var(--card-solid)}
 html[data-th] dialog::backdrop{background:rgba(2,5,10,.6)}
 html[data-th=light] dialog::backdrop{background:rgba(20,35,45,.35)}
 html[data-th] .drawer nav{background:var(--card-solid);color:var(--ink)}
